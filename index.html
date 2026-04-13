@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa da Pedra — Luciana Rocha</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f7f4; color: #1a1a1a; min-height: 100vh; padding: 2rem 1rem; }
+  .wrap { max-width: 620px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header h1 { font-size: 26px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.5rem; }
+  .header p { font-size: 15px; color: #666; line-height: 1.6; }
+
+  .legend { display: flex; justify-content: center; gap: 20px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #555; }
+  .leg-badge { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+  .lb1 { background: #E1F5EE; color: #0F6E56; }
+  .lb2 { background: #FAEEDA; color: #854F0B; }
+  .lb3 { background: #FAECE7; color: #993C1D; }
+
+  .prog-wrap { margin-bottom: 1.5rem; }
+  .prog-text { font-size: 13px; color: #888; margin-bottom: 6px; }
+  .prog-bg { height: 5px; background: #e8e5e0; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 5px; background: #7F77DD; border-radius: 99px; transition: width 0.3s; }
+
+  .card { background: #fff; border: 1px solid #ebe9e4; border-radius: 14px; padding: 1.1rem 1.25rem; margin-bottom: 12px; }
+  .stmt { font-size: 15px; color: #1a1a1a; line-height: 1.6; margin-bottom: 12px; }
+  .opts { display: flex; gap: 8px; }
+  .opt { flex: 1; padding: 9px 4px; border: 1px solid #ddd; border-radius: 10px; background: #fff; cursor: pointer; font-size: 13px; color: #666; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all 0.15s; }
+  .opt:hover { background: #f5f4f0; }
+  .opt-n { font-size: 18px; font-weight: 600; }
+  .opt.s1 { background: #E1F5EE; border-color: #1D9E75; color: #085041; }
+  .opt.s2 { background: #FAEEDA; border-color: #EF9F27; color: #633806; }
+  .opt.s3 { background: #FAECE7; border-color: #D85A30; color: #712B13; }
+
+  .ver-btn { width: 100%; margin-top: 1.5rem; padding: 15px; border-radius: 12px; border: none; background: #534AB7; color: #fff; font-size: 16px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; }
+  .ver-btn:disabled { opacity: 0.3; cursor: default; }
+  .ver-btn:not(:disabled):hover { opacity: 0.88; }
+
+  .result { display: none; background: #fff; border: 1px solid #ebe9e4; border-radius: 16px; padding: 2rem 1.5rem; margin-top: 1.5rem; text-align: center; }
+  .res-icon { font-size: 52px; margin-bottom: 0.75rem; }
+  .res-title { font-size: 21px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.5rem; }
+  .bar-wrap { margin: 1rem 0; }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 12px; color: #888; margin-bottom: 5px; }
+  .bar-bg { height: 9px; background: #ebe9e4; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 9px; border-radius: 99px; transition: width 0.8s ease; }
+  .res-desc { font-size: 15px; color: #444; line-height: 1.7; margin-bottom: 1.25rem; }
+  .res-msg { font-size: 14px; color: #555; line-height: 1.8; background: #f8f7f4; border-radius: 10px; padding: 1rem 1.25rem; text-align: left; margin-bottom: 1.5rem; }
+
+  .contato-box { border-top: 1px solid #ebe9e4; padding-top: 1.5rem; }
+  .contato-box p { font-size: 15px; color: #333; line-height: 1.7; margin-bottom: 1rem; }
+  .contato-box strong { color: #1a1a1a; }
+  .wpp-btn { display: inline-flex; align-items: center; gap: 8px; background: #25D366; color: #fff; font-size: 15px; font-weight: 500; padding: 12px 24px; border-radius: 10px; text-decoration: none; transition: opacity 0.15s; }
+  .wpp-btn:hover { opacity: 0.88; }
+  .wpp-icon { width: 20px; height: 20px; fill: #fff; }
+  .nome-analista { font-size: 13px; color: #888; margin-top: 1rem; }
+
+  .reiniciar { margin-top: 1rem; background: none; border: 1px solid #ddd; color: #888; font-size: 13px; padding: 8px 18px; border-radius: 8px; cursor: pointer; }
+  .reiniciar:hover { background: #f5f4f0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <h1>Qual é o tamanho da pedra que você carrega?</h1>
+    <p>Para cada afirmativa abaixo, escolha o número que mais representa você.<br>Seja honesto — este é um espaço só seu.</p>
+  </div>
+
+  <div class="legend">
+    <div class="leg"><span class="leg-badge lb1">1</span> Raramente acontece</div>
+    <div class="leg"><span class="leg-badge lb2">2</span> Às vezes acontece</div>
+    <div class="leg"><span class="leg-badge lb3">3</span> Sempre acontece</div>
+  </div>
+
+  <div class="prog-wrap">
+    <p class="prog-text" id="prog-text">0 de 12 respondidas</p>
+    <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div id="statements"></div>
+
+  <button class="ver-btn" id="ver-btn" disabled onclick="mostrarResultado()">Ver meu resultado</button>
+
+  <div class="result" id="result">
+    <div class="res-icon" id="res-icon"></div>
+    <p class="res-title" id="res-title"></p>
+    <div class="bar-wrap">
+      <div class="bar-labels"><span>Leveza</span><span>Peso máximo</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="res-bar" style="width:0%"></div></div>
+    </div>
+    <p class="res-desc" id="res-desc"></p>
+    <div class="res-msg" id="res-msg"></div>
+
+    <div class="contato-box">
+      <p>Você não precisa carregar isso sozinha(o).<br>
+      Se quiser conversar sobre o que esse mapa revelou, estou aqui.</p>
+      <a class="wpp-btn" id="wpp-link" href="#" target="_blank">
+        <svg class="wpp-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        Conversar com Luciana Rocha
+      </a>
+      <p class="nome-analista">Luciana Rocha · Psicanalista Lacaniana</p>
+      <button class="reiniciar" onclick="reiniciar()">Refazer o quiz</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const afirmativas = [
+  "Vivo tentando acompanhar um ritmo que não é meu",
+  "Finjo que está tudo bem quando não está",
+  "Tento controlar tudo o tempo todo",
+  "Não me permito descansar de verdade",
+  "Vivo no piloto automático, sem olhar para o que sinto",
+  "Adio coisas importantes esperando o 'momento certo'",
+  "Cuido de todo mundo, menos de mim",
+  "Vivo tentando ser o que esperam de mim",
+  "Tenho dificuldade de dizer não",
+  "Preciso dar conta de tudo sozinho(a)",
+  "Tenho dificuldade de dizer o que sinto",
+  "Não me permito errar"
+];
+
+const answers = new Array(afirmativas.length).fill(null);
+
+const PHONE = '5532988391550';
+const NAME = 'Luciana Rocha';
+
+function render() {
+  const container = document.getElementById('statements');
+  container.innerHTML = '';
+  afirmativas.forEach((txt, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <p class="stmt">${i+1}. ${txt}</p>
+      <div class="opts">
+        ${[1,2,3].map(n => `
+          <button class="opt ${answers[i]===n ? 's'+n : ''}" onclick="escolher(${i},${n})">
+            <span class="opt-n">${n}</span>
+            <span>${n===1?'Raramente':n===2?'Às vezes':'Sempre'}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+  const resp = answers.filter(a => a !== null).length;
+  const pct = Math.round((resp / afirmativas.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = resp + ' de ' + afirmativas.length + ' respondidas';
+  document.getElementById('ver-btn').disabled = resp < afirmativas.length;
+}
+
+function escolher(i, n) {
+  answers[i] = n;
+  render();
+}
+
+function mostrarResultado() {
+  const total = answers.reduce((a,b) => a+b, 0);
+  const max = afirmativas.length * 3;
+  const pct = Math.round((total / max) * 100);
+
+  let icon, title, desc, msg, cor;
+
+  if (total <= 18) {
+    icon = '🪨';
+    title = 'Pedra pequena — mas ela está lá';
+    desc = 'Você já tem alguma consciência do que carrega. Mesmo assim, há padrões que merecem atenção antes de crescerem.';
+    msg = 'Carregar uma pedra pequena pode parecer suportável — e por isso ela costuma ser ignorada. Mas o peso existe, e ignorá-lo tem um custo silencioso. Falar sobre o que você sente, em análise, é uma forma de não deixar essa pedra crescer sem que você perceba.';
+    cor = '#1D9E75';
+  } else if (total <= 27) {
+    icon = '🪨🪨';
+    title = 'Pedra média — o corpo já sente';
+    desc = 'Você carrega um peso considerável no dia a dia. Talvez já perceba isso em cansaço, ansiedade ou numa sensação de que algo não está no lugar.';
+    msg = 'Quando a pedra tem esse tamanho, o esforço para sustentar tudo sozinho(a) começa a cobrar seu preço — no corpo, nas relações, no prazer de viver. A análise é o espaço onde você não precisa carregar nada sozinho(a). É o lugar de falar o que não tem sido dito.';
+    cor = '#EF9F27';
+  } else {
+    icon = '🪨🪨🪨';
+    title = 'Pedra pesada — você precisa pousar isso';
+    desc = 'O peso que você carrega é grande. Muito provavelmente você está exausto(a), mesmo que não se permita reconhecer isso.';
+    msg = 'Quando chegamos ao limite, o que mais nos mantém presos é a crença de que temos que resolver tudo antes de pedir ajuda. A psicanálise não exige que você "se resolva" antes de começar — ela começa exatamente aí, no ponto em que você está. Você não precisa carregar isso sozinho(a).';
+    cor = '#D85A30';
+  }
+
+  document.getElementById('res-icon').textContent = icon;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-desc').textContent = desc;
+  document.getElementById('res-msg').textContent = msg;
+  document.getElementById('res-bar').style.width = pct + '%';
+  document.getElementById('res-bar').style.background = cor;
+
+  const wppMsg = encodeURIComponent('Olá, Luciana! Fiz o mapa da pedra e gostaria de conversar sobre meu resultado.');
+  document.getElementById('wpp-link').href = 'https://wa.me/' + PHONE + '?text=' + wppMsg;
+
+  const box = document.getElementById('result');
+  box.style.display = 'block';
+  setTimeout(() => box.scrollIntoView({ behavior: 'smooth' }), 100);
+}
+
+function reiniciar() {
+  answers.fill(null);
+  document.getElementById('result').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
